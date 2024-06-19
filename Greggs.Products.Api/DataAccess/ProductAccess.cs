@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Interfaces;
+using Greggs.Products.Api.Data;
 
 namespace Greggs.Products.Api.DataAccess;
 

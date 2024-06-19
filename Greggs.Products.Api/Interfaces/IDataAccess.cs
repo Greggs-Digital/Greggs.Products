@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Greggs.Products.Api.DataAccess;
+namespace Greggs.Products.Api.Interfaces;
 
 public interface IDataAccess<out T>
 {

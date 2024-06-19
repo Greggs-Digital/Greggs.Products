@@ -1,3 +1,7 @@
+using Greggs.Products.Api.Data;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Interfaces;
+using Greggs.Products.Api.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,13 +11,6 @@ namespace Greggs.Products.Api;
 
 public class Startup
 {
-    public void ConfigureServices(IServiceCollection services)
-    {
-        services.AddControllers();
-
-        services.AddSwaggerGen();
-    }
-
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
         if (env.IsDevelopment())
@@ -31,5 +28,14 @@ public class Startup
         app.UseAuthorization();
 
         app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
+    }
+
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddTransient<IDataAccess<Product>, ProductAccess>();
+        services.AddTransient<ICurrencyService, CurrencyService>();
+        services.AddControllers();
+
+        services.AddSwaggerGen();
     }
 }

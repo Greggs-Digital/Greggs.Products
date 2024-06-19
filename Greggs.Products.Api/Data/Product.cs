@@ -1,4 +1,4 @@
-namespace Greggs.Products.Api.Models;
+namespace Greggs.Products.Api.Data;
 
 public class Product
 {
