@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Greggs.Products.Api.DataAccess;
 using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Utilities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -11,30 +13,37 @@ namespace Greggs.Products.Api.Controllers;
 [Route("[controller]")]
 public class ProductController : ControllerBase
 {
-    private static readonly string[] Products = new[]
-    {
-        "Sausage Roll", "Vegan Sausage Roll", "Steak Bake", "Yum Yum", "Pink Jammie"
-    };
-
     private readonly ILogger<ProductController> _logger;
+    private readonly IDataAccess<Product> _productAccess;
+    private readonly CurrencyConverter _currencyConverter;
 
-    public ProductController(ILogger<ProductController> logger)
+    public ProductController(ILogger<ProductController> logger, IDataAccess<Product> productAcces, CurrencyConverter currencyConverter)
     {
         _logger = logger;
+        _productAccess = productAcces;
+        _currencyConverter = currencyConverter;
     }
 
-    [HttpGet]
-    public IEnumerable<Product> Get(int pageStart = 0, int pageSize = 5)
+    [HttpGet("latest")]
+    public IActionResult GetLatestProducts(int? pageStart = 0, int? pageSize = 5)
     {
-        if (pageSize > Products.Length)
-            pageSize = Products.Length;
+        var products = _productAccess.List(pageStart, pageSize);
 
-        var rng = new Random();
-        return Enumerable.Range(1, pageSize).Select(index => new Product
-            {
-                PriceInPounds = rng.Next(0, 10),
-                Name = Products[rng.Next(Products.Length)]
-            })
-            .ToArray();
+        return Ok(products);
+    }
+
+    [HttpGet("euro-prices")]
+    public IActionResult GetProductsInEuros(int? pageStart = 0, int? pageSize = 5)
+    {
+        var products = _productAccess.List(pageStart,pageSize);
+
+        var productDtos = products.Select(p => new ProductDto
+        {
+            Name = p.Name,
+            PriceInPounds = Math.Round(p.PriceInPounds,2),
+            PriceInEuros = Math.Round(_currencyConverter.ConvertGbpToEur(p.PriceInPounds),2),
+        });
+
+        return Ok(productDtos);
     }
 }
