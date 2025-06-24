@@ -1,3 +1,6 @@
+using Greggs.Products.Api.Currency;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +15,13 @@ public class Startup
         services.AddControllers();
 
         services.AddSwaggerGen();
+
+        services.AddMediatR(cfg => {
+            cfg.RegisterServicesFromAssembly(typeof(Startup).Assembly);
+        });
+
+        services.AddScoped<IDataAccess<Product>, ProductAccess>();
+        services.AddScoped<ICurrencyConverter, HardcodedCurrencyConverter>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
