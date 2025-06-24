@@ -1,3 +1,4 @@
+using Greggs.Products.Api.Currency;
 using Greggs.Products.Api.DataAccess;
 using Greggs.Products.Api.Models;
 using Microsoft.AspNetCore.Builder;
@@ -20,6 +21,7 @@ public class Startup
         });
 
         services.AddScoped<IDataAccess<Product>, ProductAccess>();
+        services.AddScoped<ICurrencyConverter, HardcodedCurrencyConverter>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

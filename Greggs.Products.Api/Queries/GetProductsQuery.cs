@@ -4,4 +4,4 @@ using MediatR;
 
 namespace Greggs.Products.Api.Queries;
 
-public record GetProductsQuery(int PageStart, int PageSize) : IRequest<IEnumerable<Product>>;
+public record struct GetProductsQuery(int PageStart, int PageSize) : IRequest<IEnumerable<Product>>;

@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using Greggs.Products.Api.Exceptions;
 using Greggs.Products.Api.Models;
 using Greggs.Products.Api.Queries;
 using MediatR;
@@ -22,10 +24,30 @@ public class ProductController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IEnumerable<Product>> Get(int pageStart = 0, int pageSize = 5)
+    public async Task<ActionResult<IEnumerable<Product>>> Get(CancellationToken cancellationToken,
+        int pageStart = 0, int pageSize = 5)
     {
-        _logger.LogDebug($"Received {nameof(ProductController)}.{nameof(Get)} request");
-        var response = await _mediator.Send(new GetProductsQuery(pageStart, pageSize));
-        return response;
+        _logger.LogDebug("Received GET products request");
+        var response = await _mediator.Send(new GetProductsQuery(pageStart, pageSize), cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpGet("{currency}")]
+    public async Task<ActionResult<IEnumerable<InternationalProduct>>> Get(string currency,
+        CancellationToken cancellationToken, int pageStart = 0, int pageSize = 5)
+    {
+        _logger.LogDebug("Received GET international products request");
+        try
+        {
+            var response = await _mediator.Send(
+                new GetInternationalProductsQuery(currency, pageStart, pageSize),
+                cancellationToken);
+            return Ok(response);
+        }
+        catch (UnsupportedCurrencyException)
+        {
+            _logger.LogError("Unsupported currency {currency} requested", currency);
+            return NotFound();
+        }
     }
 }
