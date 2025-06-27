@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Services;
 
 namespace Greggs.Products.Api;
 
@@ -10,8 +13,9 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddControllers();
-
-        services.AddSwaggerGen();
+        services.AddScoped<IDataAccess<Product>, ProductAccess>() //Could have registered as singleton, but assuming that this would query the database.
+                .AddScoped<IProductService, ProductService>()
+                .AddSwaggerGen();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
