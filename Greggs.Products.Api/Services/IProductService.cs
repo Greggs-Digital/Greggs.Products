@@ -1,7 +1,7 @@
 namespace Greggs.Products.Api.Services;
 
 using System.Collections.Generic;
-using Greggs.Products.Api.Dtos;
+using Dtos;
 
 public interface IProductService
 {
