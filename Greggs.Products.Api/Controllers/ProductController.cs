@@ -1,40 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
-namespace Greggs.Products.Api.Controllers;
-
-[ApiController]
-[Route("[controller]")]
-public class ProductController : ControllerBase
+namespace Greggs.Products.Api.Controllers
 {
-    private static readonly string[] Products = new[]
+    [ApiController]
+    [Route("[controller]")]
+    public class ProductController : ControllerBase
     {
-        "Sausage Roll", "Vegan Sausage Roll", "Steak Bake", "Yum Yum", "Pink Jammie"
-    };
+        private readonly ILogger<ProductController> _logger;
+        private readonly IProductService _service;
 
-    private readonly ILogger<ProductController> _logger;
+        public ProductController(ILogger<ProductController> logger, IProductService service)
+        {
+            _logger = logger;
+            _service = service;
+        }
 
-    public ProductController(ILogger<ProductController> logger)
-    {
-        _logger = logger;
-    }
+        /// <summary>
+        /// Returns products from the data access layer.
+        /// Add ?currency=EUR to include Euro prices (1 GBP = 1.11 EUR).
+        /// </summary>
+        [HttpGet]
+        public ActionResult<IEnumerable<ProductDto>> Get(
+            [FromQuery] int? pageStart = 0,
+            [FromQuery] int? pageSize = 5,
+            [FromQuery] string? currency = null)
+        {
+            // Minimal validation (kept simple for the exercise)
+            if (pageStart is < 0) return BadRequest("pageStart must be >= 0.");
+            if (pageSize is <= 0) return BadRequest("pageSize must be > 0.");
 
-    [HttpGet]
-    public IEnumerable<Product> Get(int pageStart = 0, int pageSize = 5)
-    {
-        if (pageSize > Products.Length)
-            pageSize = Products.Length;
-
-        var rng = new Random();
-        return Enumerable.Range(1, pageSize).Select(index => new Product
-            {
-                PriceInPounds = rng.Next(0, 10),
-                Name = Products[rng.Next(Products.Length)]
-            })
-            .ToArray();
+            var products = _service.GetProducts(pageStart, pageSize, currency);
+            return Ok(products);
+        }
     }
 }
