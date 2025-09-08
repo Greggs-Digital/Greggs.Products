@@ -1,3 +1,6 @@
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +12,10 @@ public class Startup
 {
     public void ConfigureServices(IServiceCollection services)
     {
+        services.AddScoped<IDataAccess<Product>, ProductAccess>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddSingleton<ICurrencyConverter, CurrencyConverter>();
+
         services.AddControllers();
 
         services.AddSwaggerGen();
