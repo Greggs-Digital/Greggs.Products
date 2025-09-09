@@ -1,0 +1,15 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Greggs.Products.UnitTests.Helpers;
+
+internal static class ValidationHelper
+{
+    public static IList<ValidationResult> ValidateModel(object model)
+    {
+        var results = new List<ValidationResult>();
+        var context = new ValidationContext(model, null, null);
+        Validator.TryValidateObject(model, context, results, true);
+        return results;
+    }
+}
