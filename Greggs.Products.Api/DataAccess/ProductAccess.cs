@@ -21,16 +21,20 @@ public class ProductAccess : IDataAccess<Product>
         new() { Name = "Coca Cola", PriceInPounds = 1.2m }
     };
 
-    public IEnumerable<Product> List(int? pageStart, int? pageSize)
+    public IEnumerable<Product> Get()
     {
-        var queryable = ProductDatabase.AsQueryable();
-
-        if (pageStart.HasValue)
-            queryable = queryable.Skip(pageStart.Value);
-
-        if (pageSize.HasValue)
-            queryable = queryable.Take(pageSize.Value);
-
-        return queryable.ToList();
+        return ProductDatabase.ToList();
     }
+    // public IEnumerable<Product> List(int? pageStart, int? pageSize)
+    // {
+    //     var queryable = ProductDatabase.AsQueryable();
+
+    //     if (pageStart.HasValue)
+    //         queryable = queryable.Skip(pageStart.Value);
+
+    //     if (pageSize.HasValue)
+    //         queryable = queryable.Take(pageSize.Value);
+
+    //     return queryable.ToList();
+    // }
 }
