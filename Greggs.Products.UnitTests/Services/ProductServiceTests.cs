@@ -1,4 +1,4 @@
-using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Exceptions;
 using Greggs.Products.Api.Models;
 using Greggs.Products.Api.Repositories;
 using Greggs.Products.Api.Services;
@@ -97,19 +97,207 @@ namespace Greggs.Products.UnitTests.Services
         }
 
         [Fact]
-        public async Task GetAllProductsAsync_Throws_WhenRepositoryThrows()
+        public async Task GetProductsAsync_Throws_WhenRepositoryThrows()
         {
             // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
             var mockRepo = new Mock<IProductRepository>();
+
             mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
                 .ThrowsAsync(new Exception("Database error"));
-
-            var mockLogger = new Mock<ILogger<ProductService>>();
 
             var service = new ProductService(mockLogger.Object, mockRepo.Object);
 
             // Act & Assert
             await Assert.ThrowsAsync<Exception>(() => service.GetProductsAsync(_pageStart, _pageSize));
+        }
+
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsProduct()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(_singleProduct);
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "GBP");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(.1m, "GBP", "GBP"), Times.Never);
+            Assert.NotNull(result);
+            Assert.Single(result);
+            Assert.Contains(result, p => p.Name == "Sausage Roll" && p.Price == 1m && p.Currency == "GBP");
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsMultipleProducts()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(_products);
+
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "GBP");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(.1m, "GBP", "GBP"), Times.Never);
+            Assert.Equal(_products.Count(), result.Count());
+            Assert.Contains(result, p => p.Name == "Sausage Roll" && p.Price == 1m && p.Currency == "GBP");
+            Assert.Contains(result, p => p.Name == "Vegan Sausage Roll" && p.Price == 1.1m && p.Currency == "GBP");
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsNoProducts()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(new List<Product>());
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "GBP");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(1m, "GBP", "GBP"), Times.Never);
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_Throws_WhenRepositoryThrows()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ThrowsAsync(new Exception("Database error"));
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<Exception>(() => service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "GBP"));
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsProductInEUR()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(_singleProduct);
+
+            mockCurrencyService.Setup(r => r.ConvertCurrencyAsync(1m, "GBP", "EUR"))
+                .ReturnsAsync(1.11m);
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "EUR");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(It.IsAny<decimal>(), "GBP", "EUR"), Times.Once);
+            Assert.NotNull(result);
+            Assert.Single(result);
+            Assert.Contains(result, p => p.Name == "Sausage Roll" && p.Price == 1.11m && p.Currency == "EUR");
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsMultipleProductsInEUR()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(_products);
+
+            mockCurrencyService.Setup(r => r.ConvertCurrencyAsync(It.IsAny<decimal>(), "GBP", "EUR"))
+           .ReturnsAsync(1.11m);
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "EUR");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(It.IsAny<decimal>(), "GBP", "EUR"), Times.AtLeastOnce);
+            Assert.Equal(_products.Count(), result.Count());
+            Assert.Contains(result, p => p.Name == "Sausage Roll" && p.Price == 1.11m && p.Currency == "EUR");
+            Assert.Contains(result, p => p.Name == "Vegan Sausage Roll" && p.Price == 1.11m && p.Currency == "EUR");
+        }
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_ReturnsNoProductsInEUR()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(new List<Product>());
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act
+            var result = await service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "EUR");
+
+            // Assert
+            mockRepo.Verify(r => r.GetProductsAsync(_pageStart, _pageSize), Times.Once);
+            mockCurrencyService.Verify(r => r.ConvertCurrencyAsync(It.IsAny<decimal>(), "GBP", "EUR"), Times.Never);
+            Assert.Empty(result);
+        }
+
+
+        [Fact]
+        public async Task GetProductsWithCurrencyAsync_Throws_WhenCurrencyServiceThrows()
+        {
+            // Arrange
+            var mockLogger = new Mock<ILogger<ProductService>>();
+            var mockRepo = new Mock<IProductRepository>();
+            var mockCurrencyService = new Mock<ICurrencyConversionService>();
+
+            mockRepo.Setup(r => r.GetProductsAsync(_pageStart, _pageSize))
+                .ReturnsAsync(_products);
+
+            mockCurrencyService.Setup(r => r.ConvertCurrencyAsync(It.IsAny<decimal>(), "GBP", "EUR"))
+                .ThrowsAsync(new CurrencyConversionNotSupportedException("Currency conversion not supported"));
+
+            var service = new ProductService(mockLogger.Object, mockRepo.Object, mockCurrencyService.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<CurrencyConversionNotSupportedException>(() => service.GetProductsWithCurrencyAsync(_pageStart, _pageSize, "EUR"));
         }
     }
 }

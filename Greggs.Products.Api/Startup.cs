@@ -20,7 +20,7 @@ public class Startup
         services.AddScoped<IDataAccess<Product>, ProductAccess>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductService, ProductService>();
-
+        services.AddScoped<ICurrencyConversionService, StaticCurrencyConversionService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
