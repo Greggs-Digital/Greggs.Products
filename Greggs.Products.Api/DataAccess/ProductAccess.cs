@@ -1,6 +1,6 @@
+using Greggs.Products.Api.Models;
 using System.Collections.Generic;
 using System.Linq;
-using Greggs.Products.Api.Models;
 
 namespace Greggs.Products.Api.DataAccess;
 
@@ -26,10 +26,14 @@ public class ProductAccess : IDataAccess<Product>
         var queryable = ProductDatabase.AsQueryable();
 
         if (pageStart.HasValue)
+        {
             queryable = queryable.Skip(pageStart.Value);
+        }
 
         if (pageSize.HasValue)
+        {
             queryable = queryable.Take(pageSize.Value);
+        }
 
         return queryable.ToList();
     }
