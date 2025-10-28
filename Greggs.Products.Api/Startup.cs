@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
 
 namespace Greggs.Products.Api;
 
@@ -11,6 +13,10 @@ public class Startup
     {
         services.AddControllers();
 
+        // Dependency Injection for data access
+        services.AddScoped<IDataAccess<Product>, ProductAccess>();
+
+        services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
     }
 
