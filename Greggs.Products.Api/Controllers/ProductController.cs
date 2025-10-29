@@ -1,40 +1,54 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Greggs.Products.Api.Models;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+using Greggs.Products.Api.Dtos;
+using Greggs.Products.Api.Services;
+using System;
 
-namespace Greggs.Products.Api.Controllers;
-
-[ApiController]
-[Route("[controller]")]
-public class ProductController : ControllerBase
+namespace Greggs.Products.Api.Controllers
 {
-    private static readonly string[] Products = new[]
+    /// <summary>
+    /// API Controller for product operations with multi-currency pricing
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")] // Maps to /api/products
+    public class ProductsController : ControllerBase
     {
-        "Sausage Roll", "Vegan Sausage Roll", "Steak Bake", "Yum Yum", "Pink Jammie"
-    };
+        // Business logic service for product operations
+        private readonly IProductService _service;
 
-    private readonly ILogger<ProductController> _logger;
+        /// <summary>
+        /// Constructor injection of ProductService
+        /// </summary>
+        public ProductsController(IProductService service)
+        {
+            _service = service;
+        }
 
-    public ProductController(ILogger<ProductController> logger)
-    {
-        _logger = logger;
-    }
+        /// <summary>
+        /// GET endpoint for paginated product list with currency conversion
+        /// Example: GET /api/products?pageStart=0&pageSize=10
+        /// </summary>
+        [HttpGet]
+        [ProducesResponseType(typeof(IEnumerable<ProductDto>), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<ActionResult<IEnumerable<ProductDto>>> Get([FromQuery] int? pageStart = null, [FromQuery] int? pageSize = null)
+        {
+            // Input validation - handled by ExceptionHandlingMiddleware
+            if (pageStart < 0)
+                throw new ArgumentException("Page start cannot be negative");
+            
+            if (pageSize <= 0)
+                throw new ArgumentException("Page size must be greater than zero");
 
-    [HttpGet]
-    public IEnumerable<Product> Get(int pageStart = 0, int pageSize = 5)
-    {
-        if (pageSize > Products.Length)
-            pageSize = Products.Length;
+            // Prevent excessive page sizes
+            if (pageSize > 100)
+                throw new ArgumentException("Page size cannot exceed 100");
 
-        var rng = new Random();
-        return Enumerable.Range(1, pageSize).Select(index => new Product
-            {
-                PriceInPounds = rng.Next(0, 10),
-                Name = Products[rng.Next(Products.Length)]
-            })
-            .ToArray();
+            // Service handles data access, currency conversion, and DTO mapping
+            var items = await _service.GetProductsAsync(pageStart, pageSize);
+            return Ok(items);
+        }
     }
 }
