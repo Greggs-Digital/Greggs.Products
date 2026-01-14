@@ -23,7 +23,7 @@ public class ProductController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Product>> Get(int pageStart = 0, int pageSize = 5)
+    public ActionResult<IEnumerable<ProductResponseDto>> Get(int pageStart = 0, int pageSize = 5)
     {
         pageStart = Math.Max(0, pageStart);
         if (pageSize <= 0 || pageSize > 500)
@@ -31,6 +31,13 @@ public class ProductController : ControllerBase
             return BadRequest("pageSize must be between 1 and 500.");
         }
         var products = _productDataAccess.List(pageStart, pageSize);
-        return Ok(products);
+        var responseProducts = products.Select(p => new ProductResponseDto
+        {
+            Name = p.Name,
+            PriceInPounds = p.PriceInPounds,
+            Price = p.PriceInPounds,
+            Currency = "GBP"
+        });
+        return Ok(responseProducts);
     }
 }
