@@ -1,8 +1,10 @@
+namespace Greggs.Products.DataAccess;
+
 using System.Collections.Generic;
 using System.Linq;
-using Greggs.Products.Api.Models;
+using Greggs.Products.Domain.Models;
+using Greggs.Products.DataAccess.Abstractions;
 
-namespace Greggs.Products.Api.DataAccess;
 
 /// <summary>
 /// DISCLAIMER: This is only here to help enable the purpose of this exercise, this doesn't reflect the way we work!

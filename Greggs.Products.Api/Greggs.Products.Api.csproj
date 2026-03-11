@@ -9,5 +9,12 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="5.5.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Greggs.Products.Application.Abstractions\Greggs.Products.Application.Abstractions.csproj" />
+    <ProjectReference Include="..\Greggs.Products.Application\Greggs.Products.Application.csproj" />
+    <ProjectReference Include="..\Greggs.Products.DataAccess\Greggs.Products.DataAccess.csproj" />
+    <ProjectReference Include="..\Greggs.Products.Infrastructure\Greggs.Products.Infrastructure.csproj" />
+  </ItemGroup>
+
 
 </Project>
