@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using Greggs.Products.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Services;
 
 namespace Greggs.Products.Api.Controllers;
 
@@ -11,30 +11,34 @@ namespace Greggs.Products.Api.Controllers;
 [Route("[controller]")]
 public class ProductController : ControllerBase
 {
-    private static readonly string[] Products = new[]
-    {
-        "Sausage Roll", "Vegan Sausage Roll", "Steak Bake", "Yum Yum", "Pink Jammie"
-    };
-
+    
     private readonly ILogger<ProductController> _logger;
-
-    public ProductController(ILogger<ProductController> logger)
+    private readonly IDataAccess<Product> _productDataAccess;
+    private readonly ICurrencyConversionService _currencyConversionService;
+    
+    public ProductController(ILogger<ProductController> logger, IDataAccess<Product>  productDataAccess, ICurrencyConversionService currencyConversionService)
     {
         _logger = logger;
+        _productDataAccess = productDataAccess;
+        _currencyConversionService = currencyConversionService;
     }
 
     [HttpGet]
-    public IEnumerable<Product> Get(int pageStart = 0, int pageSize = 5)
+    public List<ProductResponse> Get(int pageStart = 0, int pageSize = 5, Currency currency = Currency.GBP)
     {
-        if (pageSize > Products.Length)
-            pageSize = Products.Length;
+        var products = _productDataAccess.List(pageStart, pageSize);
+        var productResponses = new List<ProductResponse>();
 
-        var rng = new Random();
-        return Enumerable.Range(1, pageSize).Select(index => new Product
+        foreach (var product in products)
+        {
+            productResponses.Add(new ProductResponse
             {
-                PriceInPounds = rng.Next(0, 10),
-                Name = Products[rng.Next(Products.Length)]
-            })
-            .ToArray();
+                Name = product.Name,
+                Price = _currencyConversionService.Convert(product.PriceInPounds, currency),
+                Currency = currency.ToString()
+            });
+        }
+
+        return productResponses;
     }
 }

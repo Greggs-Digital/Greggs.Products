@@ -1,7 +1,11 @@
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Text.Json.Serialization;
 
 namespace Greggs.Products.Api;
 
@@ -10,8 +14,13 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddControllers();
-
+        services.AddScoped<IDataAccess<Product>, ProductAccess>();
+        services.AddSingleton<ICurrencyConversionService, CurrencyConversionService>();
         services.AddSwaggerGen();
+        services.AddControllers().AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
