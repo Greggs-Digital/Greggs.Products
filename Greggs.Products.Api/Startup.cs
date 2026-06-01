@@ -1,5 +1,8 @@
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -12,10 +15,20 @@ public class Startup
         services.AddControllers();
 
         services.AddSwaggerGen();
+
+        services.AddDbContext<ProductDbContext>(options =>
+            options.UseInMemoryDatabase("ProductsDb"));
+
+        services.AddScoped<IProductsService, ProductsService>();
+        services.AddSingleton<ICurrencyConverter, CurrencyConverter>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
+        using var scope = app.ApplicationServices.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+        dbContext.Database.EnsureCreated();
+
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
@@ -27,8 +40,6 @@ public class Startup
         app.UseHttpsRedirection();
 
         app.UseRouting();
-
-        app.UseAuthorization();
 
         app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
     }
