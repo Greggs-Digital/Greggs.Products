@@ -8,17 +8,17 @@ using Xunit;
 
 namespace Greggs.Products.UnitTests;
 
-public class ProductControllerTests
+public class ProductsControllerTests
 {
-    private readonly Mock<IProductService> _productServiceMock;
+    private readonly Mock<IProductsService> _productsServiceMock;
     private readonly Mock<ICurrencyConverter> _currencyConverterMock;
-    private readonly ProductController _controller;
+    private readonly ProductsController _controller;
 
-    public ProductControllerTests()
+    public ProductsControllerTests()
     {
-        _productServiceMock = new Mock<IProductService>();
+        _productsServiceMock = new Mock<IProductsService>();
         _currencyConverterMock = new Mock<ICurrencyConverter>();
-        _controller = new ProductController(_productServiceMock.Object, _currencyConverterMock.Object);
+        _controller = new ProductsController(_productsServiceMock.Object, _currencyConverterMock.Object);
     }
 
     [Fact]
@@ -29,9 +29,9 @@ public class ProductControllerTests
             new Product { Id = 1, Name = "Sausage Roll", PriceInPounds = 1m },
             new Product { Id = 2, Name = "Steak Bake", PriceInPounds = 1.2m }
         };
-        _productServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
+        _productsServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
 
-        var result = _controller.Get(0, 5).ToList();
+        var result = _controller.GetProducts(0, 5).ToList();
 
         Assert.Equal(2, result.Count);
         Assert.Equal("Sausage Roll", result[0].Name);
@@ -41,19 +41,19 @@ public class ProductControllerTests
     [Fact]
     public void Get_PassesPagingParameters()
     {
-        _productServiceMock.Setup(s => s.GetProducts(10, 3)).Returns(new List<Product>());
+        _productsServiceMock.Setup(s => s.GetProducts(10, 3)).Returns(new List<Product>());
 
-        _controller.Get(10, 3).ToList();
+        _controller.GetProducts(10, 3).ToList();
 
-        _productServiceMock.Verify(s => s.GetProducts(10, 3), Times.Once);
+        _productsServiceMock.Verify(s => s.GetProducts(10, 3), Times.Once);
     }
 
     [Fact]
     public void Get_ReturnsEmptyWhenNoProducts()
     {
-        _productServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(new List<Product>());
+        _productsServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(new List<Product>());
 
-        var result = _controller.Get(0, 5).ToList();
+        var result = _controller.GetProducts(0, 5).ToList();
 
         Assert.Empty(result);
     }
@@ -65,10 +65,10 @@ public class ProductControllerTests
         {
             new Product { Id = 1, Name = "Sausage Roll", PriceInPounds = 1m }
         };
-        _productServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
+        _productsServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
         _currencyConverterMock.Setup(c => c.ConvertToEuros(1m)).Returns(1.11m);
 
-        var result = _controller.GetInEuros(0, 5).ToList();
+        var result = _controller.GetProductsInEuros(0, 5).ToList();
 
         Assert.Single(result);
         Assert.Equal("Sausage Roll", result[0].Name);
@@ -83,10 +83,10 @@ public class ProductControllerTests
         {
             new Product { Id = 42, Name = "Test", PriceInPounds = 2m }
         };
-        _productServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
+        _productsServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
         _currencyConverterMock.Setup(c => c.ConvertToEuros(2m)).Returns(2.22m);
 
-        var result = _controller.GetInEuros(0, 5).ToList();
+        var result = _controller.GetProductsInEuros(0, 5).ToList();
 
         Assert.Equal(42, result[0].Id);
     }
@@ -99,10 +99,10 @@ public class ProductControllerTests
             new Product { Id = 1, Name = "A", PriceInPounds = 1m },
             new Product { Id = 2, Name = "B", PriceInPounds = 2m }
         };
-        _productServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
+        _productsServiceMock.Setup(s => s.GetProducts(0, 5)).Returns(products);
         _currencyConverterMock.Setup(c => c.ConvertToEuros(It.IsAny<decimal>())).Returns(0m);
 
-        _controller.GetInEuros(0, 5).ToList();
+        _controller.GetProductsInEuros(0, 5).ToList();
 
         _currencyConverterMock.Verify(c => c.ConvertToEuros(1m), Times.Once);
         _currencyConverterMock.Verify(c => c.ConvertToEuros(2m), Times.Once);

@@ -6,12 +6,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Greggs.Products.Api.Services;
 
-public class ProductService : IProductService
+public class ProductsService : IProductsService
 {
-    private readonly ILogger<ProductService> _logger;
+    private readonly ILogger<ProductsService> _logger;
     private readonly ProductDbContext _dbContext;
 
-    public ProductService(ILogger<ProductService> logger, ProductDbContext dbContext)
+    public ProductsService(ILogger<ProductsService> logger, ProductDbContext dbContext)
     {
         _logger = logger;
         _dbContext = dbContext;

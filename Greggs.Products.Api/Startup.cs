@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.EntityFrameworkCore;
 using Greggs.Products.Api.DataAccess;
 using Greggs.Products.Api.Services;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Greggs.Products.Api;
 
@@ -19,17 +19,15 @@ public class Startup
         services.AddDbContext<ProductDbContext>(options =>
             options.UseInMemoryDatabase("ProductsDb"));
 
-        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IProductsService, ProductsService>();
         services.AddSingleton<ICurrencyConverter, CurrencyConverter>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-        using (var scope = app.ApplicationServices.CreateScope())
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
-            dbContext.Database.EnsureCreated();
-        }
+        using var scope = app.ApplicationServices.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+        dbContext.Database.EnsureCreated();
 
         if (env.IsDevelopment())
         {
@@ -42,8 +40,6 @@ public class Startup
         app.UseHttpsRedirection();
 
         app.UseRouting();
-
-        app.UseAuthorization();
 
         app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
     }

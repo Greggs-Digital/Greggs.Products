@@ -3,7 +3,7 @@ using Greggs.Products.Api.Models;
 
 namespace Greggs.Products.Api.Services;
 
-public interface IProductService
+public interface IProductsService
 {
     IEnumerable<Product> GetProducts(int? pageStart, int? pageSize);
 }
