@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Greggs.Products.Api.DataAccess;
+using Greggs.Products.Api.Models;
+using Greggs.Products.Api.Services;
 
 namespace Greggs.Products.Api;
 
@@ -12,6 +15,9 @@ public class Startup
         services.AddControllers();
 
         services.AddSwaggerGen();
+
+        services.AddSingleton<IDataAccess<Product>, ProductAccess>();
+        services.AddSingleton<ICurrencyConverter, CurrencyConverter>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
